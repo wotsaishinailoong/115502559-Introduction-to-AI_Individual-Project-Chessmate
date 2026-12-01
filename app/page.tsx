@@ -1,4 +1,6 @@
-'use client';
-import dynamic from 'next/dynamic';
-const ChessApp = dynamic(() => import('./chess-app'), { ssr: false, loading: () => <main className="loading">棋伴正在準備棋盤…</main> });
-export default function Home() { return <ChessApp />; }
+import type { Metadata } from "next";
+import View from "./play-view";
+export const metadata: Metadata = { title: "對弈練習｜棋伴 Chessmate" };
+export default function Page() {
+  return <View />;
+}

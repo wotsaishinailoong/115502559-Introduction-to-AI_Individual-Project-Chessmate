@@ -1,4 +1,6 @@
-'use client';
-import dynamic from 'next/dynamic';
-const Review = dynamic(() => import('./review'), { ssr: false, loading: () => <main className="loading">正在準備復盤教室…</main> });
-export default function ReviewPage() { return <Review />; }
+import type { Metadata } from "next";
+import View from "./review-view";
+export const metadata: Metadata = { title: "復盤教室｜棋伴 Chessmate" };
+export default function Page() {
+  return <View />;
+}

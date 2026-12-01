@@ -1,4 +1,6 @@
-'use client';
-import dynamic from 'next/dynamic';
-const Library = dynamic(() => import('./library-view'), { ssr: false, loading: () => <main className="loading">正在讀取複習紀錄…</main> });
-export default function LibraryPage() { return <Library />; }
+import type { Metadata } from "next";
+import View from "./library-page-view";
+export const metadata: Metadata = { title: "我的複習｜棋伴 Chessmate" };
+export default function Page() {
+  return <View />;
+}

@@ -1,0 +1,28 @@
+{
+  "profile": "product-admin",
+  "sourceRoots": ["app"],
+  "locale": "zh-TW",
+  "canonicalMap": "UX-CONTRACT.md",
+  "requiredCapabilities": [
+    "Select/Listbox",
+    "Form",
+    "Scrollbar",
+    "Toast",
+    "CRUD"
+  ],
+  "ownership": {
+    "Select/Listbox": "native"
+  },
+  "requiredCommands": ["unit", "typecheck", "build", "e2e", "design"],
+  "commands": {
+    "unit": "npm test",
+    "typecheck": "npm run typecheck",
+    "build": "npm run build",
+    "e2e": "CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e",
+    "design": "node scripts/check-design.mjs"
+  },
+  "evidence": {
+    "crudFullFlow": "tests/browser/library.spec.ts",
+    "failurePaths": "tests/browser/settings.spec.ts"
+  }
+}
