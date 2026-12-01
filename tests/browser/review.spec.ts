@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 
 test('real Stockfish finds the missed mate defence, hides the answer, grades retries and replays the chart', async ({ page }) => {
   test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('/review');
   await page.getByRole('button', { name: '使用教學範例' }).click();
@@ -12,8 +13,13 @@ test('real Stockfish finds the missed mate defence, hides the answer, grades ret
   await expect(moment).toContainText('允許對方將殺');
   await moment.click();
   await expect(page.locator('.answer')).toHaveCount(0);
-  await page.locator('[data-square="g2"]').click(); await page.locator('[data-square="g4"]').click();
+  await page.locator('[data-square="g2"] [data-piece]').hover();
+  const source=await page.locator('[data-square="g2"] [data-piece]').boundingBox();const target=await page.locator('[data-square="g4"]').boundingBox();
+  await page.mouse.move(source!.x+source!.width/2,source!.y+source!.height/2);await page.mouse.down();await page.mouse.move(source!.x+source!.width/2+10,source!.y+source!.height/2-10,{steps:4});
+  await expect(page.locator('[data-square="g3"] > div').last()).toHaveCSS('background-image',/radial-gradient/);
+  await page.mouse.move(target!.x+target!.width/2,target!.y+target!.height/2,{steps:8});await page.mouse.up();
   await expect(page.locator('.retry-panel [role="status"]')).toContainText('還有改進空間', { timeout: 30000 });
+  await expect(page.getByLabel('金幣餘額')).toHaveText('◈ 30 金幣');
   await page.getByRole('button', { name: '查看參考答案' }).click();
   await expect(page.locator('.answer')).toContainText('Qh4#');
   const bestSan = (await page.locator('.answer strong').innerText()).split('：')[1];
@@ -23,6 +29,7 @@ test('real Stockfish finds the missed mate defence, hides the answer, grades ret
   await expect(page.locator('.answer')).toHaveCount(0);
   await page.locator(`[data-square="${move.from}"]`).click(); await page.locator(`[data-square="${move.to}"]`).click();
   await expect(page.locator('.retry-panel [role="status"]')).toContainText('做得好', { timeout: 30000 });
+  await expect(page.getByLabel('金幣餘額')).toHaveText('◈ 30 金幣');
   await page.getByLabel('選擇評分走法').selectOption('0');
   await expect(page.locator('.review-board-heading')).toContainText('開局局面');
   await expect(page.locator('.retry-panel')).toHaveCount(0);

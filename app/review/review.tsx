@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Chess, type Color, type PieceSymbol, type Square } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
 import { ArrowDownToLine, BookOpen, Check, ChevronLeft, ChevronRight, History, Lightbulb, RotateCcw, Sparkles, Swords } from 'lucide-react';
+import { useRewards } from '../rewards-provider';
+import { useCosmeticPieces } from '../cosmetics';
 import TutorLesson, { type Variation } from './tutor-lesson';
 import { buildLesson, evidenceFromPosition, lessonMarkdown } from '../../lib/teaching';
 import { analysisKey, loadLibrary, recordPractice, saveAnalysis, type Practice } from '../../lib/library';
@@ -31,6 +33,8 @@ function Curve({ report, cursor, onSelect }: { report: Report; cursor: number; o
 }
 
 export default function Review() {
+  const { act } = useRewards();
+  const pieces = useCosmeticPieces();
   const [pgn, setPgn] = useState('');
   const [player, setPlayer] = useState<Color>('w');
   const [report, setReport] = useState<Report | null>(null);
@@ -133,6 +137,7 @@ export default function Review() {
       const line = legalLine(active.fen, tested.pv);
       if (token === run.current) {
         const good = acceptable(best.score, tested.score, active.mover);
+        if (report) void act({ type: 'practice', kind: 'review', id: `${analysisKey(report)}:${active.ply}` });
         setFeedback(good ? '做得好！這步接近引擎建議，或保留了相同的將殺結果。' : `還有改進空間。${line.length > 1 ? `對手可以回應 ${line[1]}。` : ''}你可以重試，或查看參考答案。`);
         if (reportId) {
           try {
@@ -161,7 +166,7 @@ export default function Review() {
   const squareStyles: Record<string, React.CSSProperties> = {};
   if (selected && trial && !variation) {
     squareStyles[selected] = { backgroundColor: '#d6bd65' };
-    for (const move of trial.moves({ square: selected, verbose: true })) squareStyles[move.to] = { background: 'radial-gradient(circle, #214e4866 22%, transparent 24%)' };
+    for (const move of trial.moves({ square: selected, verbose: true })) squareStyles[move.to] = { background: 'radial-gradient(circle, #73737399 22%, transparent 24%)' };
   }
   function downloadLesson() {
     if (!report) return;
@@ -177,7 +182,7 @@ export default function Review() {
       {reportId && !storageNotice && <div className="saved-indicator"><Check size={14}/><span>報告已保存在此瀏覽器</span><Link href="/library">查看我的複習 →</Link></div>}
       <div className="workspace review-workspace"><section className="board-section" ref={boardSection} tabIndex={-1} aria-label="復盤棋盤">
         <div className="review-board-heading"><strong>{variation ? `${variation.kind === 'best' ? '建議變化' : '原走法變化'} · 第 ${variation.step} 手` : active ? trial?.history().length ? `你的重走：${trial.history()[0]}` : `${moveLabel(active)} 之前 · 輪到${active.mover === 'w' ? '白' : '黑'}方` : report ? cursor === 0 ? '開局局面' : `第 ${cursor} 手之後` : '等待匯入棋局'}</strong><span>{trial ? '重走練習' : atScore ? `白方視角 ${scoreLabel(atScore)}` : 'PGN 棋譜分析'}</span></div>
-        <div className="board-frame"><Chessboard options={{ id: 'review-board', position: fen, boardOrientation: player === 'w' ? 'white' : 'black', allowDragging: !!trial && !trial.history().length && !grading && !variation, onSquareClick: ({ square }) => onSquare(square), onPieceDrop: ({ sourceSquare, targetSquare }) => { if (targetSquare) void attempt(sourceSquare, targetSquare); return false; }, squareStyles, darkSquareStyle: { backgroundColor: '#79958b' }, lightSquareStyle: { backgroundColor: '#f0eee5' } }}/></div>
+        <div className="board-frame"><Chessboard options={{ id: 'review-board', position: fen, boardOrientation: player === 'w' ? 'white' : 'black', allowDragging: !!trial && !trial.history().length && !grading && !variation, pieces, canDragPiece: ({ piece }) => !!active && piece.pieceType[0] === active.mover, onPieceDrag: ({ square }) => { if (square) setSelected(square as Square); }, onPieceDragCancel: () => setSelected(null), onSquareClick: ({ square }) => onSquare(square), onPieceDrop: ({ sourceSquare, targetSquare }) => { setSelected(null); if (targetSquare) void attempt(sourceSquare, targetSquare); return false; }, squareStyles, darkSquareStyle: { backgroundColor: '#79958b' }, lightSquareStyle: { backgroundColor: '#f0eee5' } }}/></div>
         {pendingPromotion && <div className="review-promotion" role="group" aria-label="重試升變選擇"><span>選擇升變：</span>{(['q', 'r', 'b', 'n'] as const).map((p, i) => <button key={p} onClick={() => void attempt(pendingPromotion.from, pendingPromotion.to, p)}>{['后', '車', '象', '馬'][i]}</button>)}<button onClick={() => setPendingPromotion(null)}>取消</button></div>}
         {active && <div className="retry-panel"><p role="status" aria-live="polite">{feedback}</p><div className="retry-actions"><button disabled={grading} onClick={() => openMoment(active)}><RotateCcw size={15}/> 再試一次</button><button disabled={grading} onClick={showHint}><Lightbulb size={15}/> 給我提示</button><button disabled={grading} onClick={showAnswer}><Lightbulb size={15}/> 查看參考答案</button></div>{practice[active.ply] && <p className="practice-summary">練習 {practice[active.ply].attempts} 次 · 答對 {practice[active.ply].successes} 次 · 獨立答對 {practice[active.ply].independentSuccesses} 次</p>}{hint && !revealed && <p className="lesson-hint" role="status">{buildLesson(evidenceFromPosition(active)).hint}</p>}{revealed && <div className="answer"><strong>引擎建議：{legalLine(active.fen, active.best.pv)[0]}</strong><TutorLesson key={active.ply} position={active} variation={variation} onVariation={value => { setVariation(value); setSelected(null); setPendingPromotion(null); }}/></div>}</div>}
         {report && <Curve report={report} cursor={cursor} onSelect={inspect}/>}
