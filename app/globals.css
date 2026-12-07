@@ -2167,3 +2167,14 @@ main {
 .resize-none {
   resize: none;
 }
+
+.daily-puzzle {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 340px);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+@media (max-width: 640px) {
+  .daily-puzzle { grid-template-columns: minmax(0, 1fr); }
+}

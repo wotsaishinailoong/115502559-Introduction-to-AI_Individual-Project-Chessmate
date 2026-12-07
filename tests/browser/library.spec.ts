@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 const KEY='chessmate.library.v1';
 async function analyze(page:Page){
- await page.goto('/review');await page.getByRole('button',{name:'使用教學範例'}).click();await page.getByRole('button',{name:'開始分析棋局'}).click();
+ await page.goto('/review');await page.getByRole('button',{name:'載入示範棋局'}).click();await page.getByRole('button',{name:'開始分析棋局'}).click();
  await expect(page.getByRole('heading',{name:'白方的關鍵時刻'})).toBeVisible({timeout:60000});
 }
 async function bestMove(page:Page){return page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).entries[0].analysis[2].best.pv[0] as string,KEY);}

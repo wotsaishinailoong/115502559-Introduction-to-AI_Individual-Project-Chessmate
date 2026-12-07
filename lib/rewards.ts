@@ -14,8 +14,8 @@ export const catalog = [
   { id: 'bg:forest', kind: 'background', name: '森林晨光', style: 'forest', price: 60 },
   { id: 'bg:night', kind: 'background', name: '星空夜色', style: 'night', price: 60 },
 ] as const;
-export type Wallet = { version: 1; coins: number; owned: string[]; equipped: Record<ItemKind, string>; daily: { day: string; login: boolean; play: boolean; moves: string[]; reviews: string[] }; history: { day: string; label: string; delta: number }[] };
-export type RewardAction = { type: 'visit' } | { type: 'practice'; kind: 'review'; id: string } | { type: 'play-move'; id: string } | { type: 'buy' | 'equip'; id: string };
+export type Wallet = { version: 1; coins: number; owned: string[]; equipped: Record<ItemKind, string>; daily: { day: string; login: boolean; play: boolean; puzzle?: boolean; moves: string[]; reviews: string[] }; history: { day: string; label: string; delta: number }[] };
+export type RewardAction = { type: 'visit' } | { type: 'puzzle'; day: string } | { type: 'practice'; kind: 'review'; id: string } | { type: 'play-move'; id: string } | { type: 'buy' | 'equip'; id: string };
 export const emptyWallet = (): Wallet => ({ version: 1, coins: 0, owned: ['w:classic', 'b:classic', 'bg:classic'], equipped: { w: 'w:classic', b: 'b:classic', background: 'bg:classic' }, daily: { day: '', login: false, play: false, moves: [], reviews: [] }, history: [] });
 export const taipeiDay = (now = Date.now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 const dayValid = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -29,9 +29,9 @@ export function parseWallet(raw: string): Wallet {
     for (const kind of ['w', 'b', 'background'] as const) if (!catalog.some(item => item.id === w.equipped?.[kind] && item.kind === kind) || !w.owned.includes(w.equipped[kind])) throw invalid();
     if (!['w:classic', 'b:classic', 'bg:classic'].every(id => w.owned.includes(id))) throw invalid();
     const d = w.daily;
-    if (!d || !(d.day === '' || dayValid(d.day)) || typeof d.login !== 'boolean' || typeof d.play !== 'boolean' || !Array.isArray(d.moves) || d.moves.length > 5 || new Set(d.moves).size !== d.moves.length || !d.moves.every((id: unknown) => typeof id === 'string' && id.length > 0 && id.length <= 200) || d.play !== (d.moves.length === 5) || !Array.isArray(d.reviews) || d.reviews.length > DAILY_REVIEW_LIMIT || new Set(d.reviews).size !== d.reviews.length || !d.reviews.every((id: unknown) => typeof id === 'string' && id.length > 0 && id.length <= 10000)) throw invalid();
+    if (!d || !(d.day === '' || dayValid(d.day)) || typeof d.login !== 'boolean' || typeof d.play !== 'boolean' || (d.puzzle !== undefined && typeof d.puzzle !== 'boolean') || !Array.isArray(d.moves) || d.moves.length > 5 || new Set(d.moves).size !== d.moves.length || !d.moves.every((id: unknown) => typeof id === 'string' && id.length > 0 && id.length <= 200) || d.play !== (d.moves.length === 5) || !Array.isArray(d.reviews) || d.reviews.length > DAILY_REVIEW_LIMIT || new Set(d.reviews).size !== d.reviews.length || !d.reviews.every((id: unknown) => typeof id === 'string' && id.length > 0 && id.length <= 10000)) throw invalid();
     if (!Array.isArray(w.history) || w.history.length > 20 || !w.history.every((h: { day?: unknown; label?: unknown; delta?: unknown }) => h && dayValid(h.day) && typeof h.label === 'string' && h.label.length <= 60 && Number.isInteger(h.delta) && Math.abs(h.delta as number) <= 1000)) throw invalid();
-    return { version: 1, coins: w.coins, owned: w.owned, equipped: { w: w.equipped.w, b: w.equipped.b, background: w.equipped.background }, daily: { day: d.day, login: d.login, play: d.play, moves: d.moves, reviews: d.reviews }, history: w.history.map((h: Wallet['history'][number]) => ({ day: h.day, label: h.label, delta: h.delta })) };
+    return { version: 1, coins: w.coins, owned: w.owned, equipped: { w: w.equipped.w, b: w.equipped.b, background: w.equipped.background }, daily: { day: d.day, login: d.login, play: d.play, puzzle: d.puzzle, moves: d.moves, reviews: d.reviews }, history: w.history.map((h: Wallet['history'][number]) => ({ day: h.day, label: h.label, delta: h.delta })) };
   } catch { throw invalid(); }
 }
 export function rewardTransition(state: Wallet, action: RewardAction, now = Date.now()): { wallet: Wallet; message: string } {
@@ -43,6 +43,10 @@ export function rewardTransition(state: Wallet, action: RewardAction, now = Date
     w.coins += amount; w.history = [{ day, label, delta: amount }, ...w.history].slice(0, 20); message = `${label} ＋${amount} 金幣`;
   };
   if (!w.daily.login) { w.daily.login = true; credit(DAILY_LOGIN, '每日簽到'); }
+  if (action.type === 'puzzle' && action.day === day && !w.daily.puzzle) {
+    w.daily.puzzle = true;
+    credit(PRACTICE_COINS, '完成今日一題');
+  }
   if (action.type === 'play-move' && !w.daily.play) {
     if (!action.id || action.id.length > 200) throw new Error('落子識別資料不正確。');
     if (!w.daily.moves.includes(action.id)) w.daily.moves.push(action.id);

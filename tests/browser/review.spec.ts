@@ -6,7 +6,7 @@ test('real Stockfish finds the missed mate defence, hides the answer, grades ret
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('/review');
-  await page.getByRole('button', { name: '使用教學範例' }).click();
+  await page.getByRole('button', { name: '載入示範棋局' }).click();
   await page.getByRole('button', { name: '開始分析棋局' }).click();
   await expect(page.getByRole('heading', { name: '白方的關鍵時刻' })).toBeVisible({ timeout: 60000 });
   const moment = page.getByRole('button').filter({ hasText: '2. g4' });
@@ -44,7 +44,7 @@ test('review validates PGN, cancels work, reruns for black, and fits mobile', as
   await page.getByRole('button', { name: '開始分析棋局' }).click();
   await expect(page.locator('.analysis-input [role="alert"]')).toContainText('PGN');
   await expect(page.getByRole('heading', { name: '局勢走勢' })).toHaveCount(0);
-  await page.getByRole('button', { name: '使用教學範例' }).click();
+  await page.getByRole('button', { name: '載入示範棋局' }).click();
   await page.getByRole('button', { name: '開始分析棋局' }).click();
   await page.getByRole('button', { name: '取消分析' }).click();
   await expect(page.locator('.analysis-input [role="status"]')).toContainText('分析已取消');
@@ -61,7 +61,7 @@ test('review validates PGN, cancels work, reruns for black, and fits mobile', as
 test('engine load failure reports an error and leaves no incomplete report', async ({ page }) => {
   await page.route('**/engine/stockfish-*.js', route => route.abort());
   await page.goto('/review');
-  await page.getByRole('button', { name: '使用教學範例' }).click();
+  await page.getByRole('button', { name: '載入示範棋局' }).click();
   await page.getByRole('button', { name: '開始分析棋局' }).click();
   await expect(page.locator('.analysis-input [role="alert"]')).toContainText('無法載入');
   await expect(page.getByRole('heading', { name: '局勢走勢' })).toHaveCount(0);

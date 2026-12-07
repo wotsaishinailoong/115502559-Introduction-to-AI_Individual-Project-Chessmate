@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 async function openLesson(page: Page) {
   await page.goto('/review');
-  await page.getByRole('button', { name: '使用教學範例' }).click();
+  await page.getByRole('button', { name: '載入示範棋局' }).click();
   await page.getByRole('button', { name: '開始分析棋局' }).click();
   await expect(page.getByRole('heading', { name: '白方的關鍵時刻' })).toBeVisible({ timeout: 60000 });
   await page.getByRole('button').filter({ hasText: '2. g4' }).click();

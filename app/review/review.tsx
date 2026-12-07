@@ -677,7 +677,7 @@ export default function Review() {
           <aside className="side-panel">
             <section className="session-card analysis-input">
               <h2>匯入棋局</h2>
-              <p>貼上 PGN，或使用目前裝置的棋局。</p>
+              <p>貼上自己的棋譜，或載入兩回合的示範棋局，看看白方哪一步讓黑后有機會將死。</p>
               <label htmlFor="pgn-input">PGN 棋譜</label>
               <textarea
                 className="resize-none"
@@ -699,7 +699,7 @@ export default function Review() {
                     setPlayer("w");
                   }}
                 >
-                  使用教學範例
+                  載入示範棋局
                 </button>
                 <button
                   className="text-button"

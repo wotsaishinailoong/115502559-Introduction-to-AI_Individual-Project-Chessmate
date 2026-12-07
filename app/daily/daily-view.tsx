@@ -1,10 +1,15 @@
 "use client";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { taipeiDay } from "../../lib/rewards";
 import AppHeader from "../app-header";
 import { useRewards } from "../rewards-provider";
+const DailyPuzzle = dynamic(() => import("./puzzle"), { ssr: false });
+
 export default function DailyPage() {
   const { wallet } = useRewards();
   const daily = wallet?.daily;
+  const day = daily?.day || taipeiDay();
   return (
     <div className="app-shell">
       <AppHeader />
@@ -27,6 +32,7 @@ export default function DailyPage() {
           </Link>
         </div>
         <p className="analysis-note">任務完成後自動發獎，不必另外領取。</p>
+        <div id="puzzle"><DailyPuzzle key={day} day={day} /></div>
         <div className="daily-grid">
           <section className="session-card">
             <h2>每日簽到</h2>

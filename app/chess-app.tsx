@@ -299,6 +299,9 @@ export default function ChessApp() {
                 {review !== null ? "回放中" : status}
               </span>
             </div>
+            {over && history.length > 0 && (
+              <Link className="primary-button" href="/review?current=1">看看我哪一步可以更好 →</Link>
+            )}
             <div className="board-toolbar">
               <span>
                 <span className="live-dot" />
@@ -552,6 +555,7 @@ export default function ChessApp() {
                 )}
               </div>
             </section>
+            <Link className="review-entry" href="/daily#puzzle"><Lightbulb size={18} />挑戰今日一題 →</Link>
             <section className="coach-card">
               <div className="coach-icon">
                 <Lightbulb size={21} />
