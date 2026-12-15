@@ -53,3 +53,32 @@ test('owned skins can be assigned to the AI and remain tied to white or black wh
  await page.getByRole('button',{name:'開始新對局'}).click();await page.getByRole('button',{name:'執黑後行'}).click();await page.getByRole('button',{name:'開始對弈',exact:true}).click();
  await expect(ai).toHaveValue('w:jade');await expect(self).toHaveValue('b:obsidian');await ai.selectOption('w:classic');await expect(page.locator('[data-square=e8] [data-skin="b:obsidian"]')).toBeVisible();await expect(page.locator('[data-square=e1] [data-skin]')).toHaveCount(0);
 });
+
+test('new collections equip all six piece types for both sides and persist across pages', async ({page}) => {
+  const wallet = rewardTransition(emptyWallet(), {type:'visit'}).wallet;
+  wallet.coins = 360;
+  await page.goto('/shop');
+  await page.evaluate(({ key, wallet }) => localStorage.setItem(key, JSON.stringify(wallet)),
+    { key: REWARDS_KEY, wallet });
+  await page.reload();
+  for (const [style, name, background] of [
+    ['pixel', '像素騎士', '像素草原'],
+    ['sakura', '櫻花物語', '春櫻花雨'],
+    ['ice', '冰晶王冠', '冰川稜鏡'],
+  ]) {
+    for (const label of [name + '・白方', name + '・黑方', background]) {
+      const item = page.getByRole('article', {name:label, exact:true});
+      await item.getByRole('button', {name:/購買/}).click();
+      await item.getByRole('button', {name:'裝備', exact:true}).click();
+      await expect(item.getByRole('button')).toHaveText('使用中');
+    }
+    await page.goto('/');
+    await expect(page.locator('.cosmetic-shell')).toHaveAttribute('data-background', style);
+    for (const color of ['w','b']) {
+      await expect(page.locator(`[data-skin="${color}:${style}"]`)).toHaveCount(16);
+    }
+    await page.goto('/shop');
+  }
+  await expect(page.getByLabel('金幣餘額')).toHaveText('◈ 0 金幣');
+  await page.screenshot({path:'/tmp/chessmate-new-shop.png',fullPage:true});
+});

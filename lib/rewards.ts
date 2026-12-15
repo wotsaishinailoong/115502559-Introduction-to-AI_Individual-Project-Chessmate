@@ -7,12 +7,21 @@ export const catalog = [
   { id: 'w:classic', kind: 'w', name: '經典白棋', style: 'classic', price: 0 },
   { id: 'w:jade', kind: 'w', name: '翡翠白棋', style: 'jade', price: 40 },
   { id: 'w:gold', kind: 'w', name: '晨曦金棋・白方', style: 'gold', price: 80 },
+  { id: 'w:pixel', kind: 'w', name: '像素騎士・白方', style: 'pixel', price: 20 },
+  { id: 'w:sakura', kind: 'w', name: '櫻花物語・白方', style: 'sakura', price: 40 },
+  { id: 'w:ice', kind: 'w', name: '冰晶王冠・白方', style: 'ice', price: 60 },
   { id: 'b:classic', kind: 'b', name: '經典黑棋', style: 'classic', price: 0 },
   { id: 'b:obsidian', kind: 'b', name: '曜石黑棋', style: 'obsidian', price: 40 },
   { id: 'b:gold', kind: 'b', name: '暮光金棋・黑方', style: 'gold', price: 80 },
+  { id: 'b:pixel', kind: 'b', name: '像素騎士・黑方', style: 'pixel', price: 20 },
+  { id: 'b:sakura', kind: 'b', name: '櫻花物語・黑方', style: 'sakura', price: 40 },
+  { id: 'b:ice', kind: 'b', name: '冰晶王冠・黑方', style: 'ice', price: 60 },
   { id: 'bg:classic', kind: 'background', name: '經典暖白', style: 'classic', price: 0 },
   { id: 'bg:forest', kind: 'background', name: '森林晨光', style: 'forest', price: 60 },
   { id: 'bg:night', kind: 'background', name: '星空夜色', style: 'night', price: 60 },
+  { id: 'bg:pixel', kind: 'background', name: '像素草原', style: 'pixel', price: 20 },
+  { id: 'bg:sakura', kind: 'background', name: '春櫻花雨', style: 'sakura', price: 40 },
+  { id: 'bg:ice', kind: 'background', name: '冰川稜鏡', style: 'ice', price: 60 },
 ] as const;
 export type Wallet = { version: 1; coins: number; owned: string[]; equipped: Record<ItemKind, string>; daily: { day: string; login: boolean; play: boolean; puzzle?: boolean; moves: string[]; reviews: string[] }; history: { day: string; label: string; delta: number }[] };
 export type RewardAction = { type: 'visit' } | { type: 'puzzle'; day: string } | { type: 'practice'; kind: 'review'; id: string } | { type: 'play-move'; id: string } | { type: 'buy' | 'equip'; id: string };

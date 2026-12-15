@@ -1647,6 +1647,26 @@ main {
   padding: 12px 24px;
   font-size: 13px;
 }
+.cosmetic-shell[data-background="pixel"],
+.background-preview[data-theme="pixel"] {
+  background:
+    conic-gradient(#598c6921 25%, transparent 0 50%, #598c6921 0 75%, transparent 0) 0 0 / 36px 36px,
+    linear-gradient(145deg, #fff3c9, #c5eac4);
+}
+.cosmetic-shell[data-background="sakura"],
+.background-preview[data-theme="sakura"] {
+  background:
+    radial-gradient(ellipse 5px 10px at 16% 35%, #df72954d 85%, transparent) 0 0 / 119px 135px,
+    radial-gradient(ellipse 8px 4px at 61% 22%, #ef89a45e 85%, transparent) 0 0 / 83px 97px,
+    radial-gradient(ellipse 6px 4px at 80% 70%, #fff9 85%, transparent) 0 0 / 75px 65px,
+    linear-gradient(125deg, #fff5ed, #f6d4df 52%, #f7e6f6);
+}
+.cosmetic-shell[data-background="ice"],
+.background-preview[data-theme="ice"] {
+  background:
+    conic-gradient(from 30deg at 30% 65%, #ffffff50 60deg, #89caeb30 0 120deg, transparent 0 205deg, #b3b9ff35 0 285deg, transparent 0) 0 0 / 155px 134px,
+    linear-gradient(130deg, #e0fbff, #c3defb 60%, #eae7ff);
+}
 .cosmetic-shell[data-background="forest"],
 .background-preview[data-theme="forest"] {
   background:
