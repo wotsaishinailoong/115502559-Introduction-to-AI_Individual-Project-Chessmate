@@ -214,8 +214,26 @@ export default function ChessApp() {
         background: "radial-gradient(circle, #73737399 22%, transparent 24%)",
       };
   }
+  const displayed = review === null ? game : new Chess(fen);
+  const king = displayed.findPiece({ type: "k", color: displayed.turn() })[0];
+  const checkers = displayed.isCheck()
+    ? displayed.attackers(king, displayed.turn() === "w" ? "b" : "w")
+    : [];
+  if (checkers.length) {
+    styles[king] = { backgroundColor: "#e98376" };
+    for (const square of checkers) styles[square] = { boxShadow: "inset 0 0 0 4px #a13d34" };
+  }
   const status = gameStatus(game, resigned, player);
   const reviewAt = review ?? history.length;
+  const tip = displayed.isCheckmate()
+    ? `${checkers.join("、")} 的棋子將死了 ${king} 的王。回看前一步，試著找出能阻止將死的走法。`
+    : checkers.length
+      ? `${checkers.join("、")} 正在攻擊 ${king} 的王。試著移王、吃掉攻擊者，或擋住攻擊路線。`
+      : over && review === null
+        ? "點選走法紀錄回看棋局，或前往復盤找出值得重練的一步。"
+        : reviewAt < 12
+          ? "先讓馬和象參與戰局，並找機會王車易位，讓國王住進安全的家。"
+          : "落子前先看對手上一步攻擊了哪裡，再檢查移開棋子後會不會留下沒人保護的棋子。";
   return (
     <div className="app-shell">
       <AppHeader onHelp={() => setModal("help")} />
@@ -562,11 +580,9 @@ export default function ChessApp() {
               </div>
               <div>
                 <div className="coach-heading">
-                  今天的小提醒 <span>開局觀念</span>
+                  {checkers.length ? "王受到攻擊" : "局面提醒"}
                 </div>
-                <p>
-                  先讓馬和象參與戰局，並找機會王車易位，讓國王住進安全的家。
-                </p>
+                <p>{tip}</p>
               </div>
             </section>
             <Link href="/review?current=1" className="review-entry">

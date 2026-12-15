@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import AppHeader from "../app-header";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Chess, type Color, type PieceSymbol, type Square } from "chess.js";
 import { Chessboard } from "react-chessboard";
 import {
@@ -160,6 +160,16 @@ export default function Review() {
   const { act } = useRewards();
   const pieces = useCosmeticPieces();
   const [pgn, setPgn] = useState("");
+  const [currentGame, setCurrentGame] = useState<{ pgn: string; player: Color } | null>(null);
+  const preview = useMemo(() => {
+    if (!pgn.trim()) return null;
+    try {
+      const { moves } = parseGame(pgn);
+      return { fen: moves[moves.length - 1].after, count: moves.length };
+    } catch {
+      return null;
+    }
+  }, [pgn]);
   const [expandedPgn, setExpandedPgn] = useState(false);
   const [player, setPlayer] = useState<Color>("w");
   const [report, setReport] = useState<Report | null>(null);
@@ -200,6 +210,10 @@ export default function Review() {
       if (stored?.player === "b") {
         currentPlayer = "b";
         setPlayer("b");
+      }
+      if (currentPgn) {
+        parseGame(currentPgn);
+        setCurrentGame({ pgn: currentPgn, player: currentPlayer });
       }
     } catch {
       /* PGN can still be pasted when local storage is unavailable. */
@@ -481,7 +495,7 @@ export default function Review() {
       ? cursor === 0
         ? report.initialFen
         : report.positions[cursor - 1].after
-      : new Chess().fen());
+      : preview?.fen ?? new Chess().fen());
   const squareStyles: Record<string, React.CSSProperties> = {};
   if (selected && trial && !variation) {
     squareStyles[selected] = { backgroundColor: "#d6bd65" };
@@ -559,7 +573,9 @@ export default function Review() {
                       ? cursor === 0
                         ? "開局局面"
                         : `第 ${cursor} 手之後`
-                      : "等待匯入棋局"}
+                      : preview
+                        ? `棋譜預覽 · 第 ${preview.count} 手之後`
+                        : "等待有效棋譜"}
               </strong>
               <span>
                 {trial
@@ -691,6 +707,18 @@ export default function Review() {
                 rows={5}
               />
               <div className="input-options">
+                {currentGame && (pgn !== currentGame.pgn || player !== currentGame.player) && (
+                  <button
+                    className="text-button"
+                    disabled={busy || grading}
+                    onClick={() => {
+                      editPgn(currentGame.pgn);
+                      setPlayer(currentGame.player);
+                    }}
+                  >
+                    載入我的對局
+                  </button>
+                )}
                 <button
                   className="text-button"
                   disabled={busy || grading}

@@ -4,9 +4,9 @@ import { Chess } from 'chess.js';
 import { puzzleForDay, tryPuzzle } from '../lib/daily-puzzle.ts';
 import { emptyWallet, rewardTransition } from '../lib/rewards.ts';
 
-test('five consecutive Taipei dates offer five solvable lessons with a legal retry', () => {
+test('six consecutive Taipei dates offer six solvable lessons with a legal retry', () => {
   const positions = new Set();
-  for (let date = 10; date < 15; date++) {
+  for (let date = 10; date < 16; date++) {
     const day = '2026-12-' + date;
     const puzzle = puzzleForDay(day);
     positions.add(puzzle.fen);
@@ -16,7 +16,7 @@ test('five consecutive Taipei dates offer five solvable lessons with a legal ret
     assert.ok(results.some(r => !r?.solved));
     assert.equal(tryPuzzle(day, 'a1','a1'), null);
   }
-  assert.equal(positions.size, 5);
+  assert.equal(positions.size, 6);
 });
 test('puzzle reward is independent of reviews and a stale puzzle cannot claim the next day', () => {
   const now = Date.parse('2026-12-10T15:59:59Z');
